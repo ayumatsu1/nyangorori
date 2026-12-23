@@ -1,0 +1,993 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wonderland | My To Do List</title>
+
+  <style>
+    /* =========================
+       夜空の背景
+    ========================= */
+    body {
+      margin: 0;
+      padding: 40px 15px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background:
+        radial-gradient(circle at 12% 18%, #ffffff 1px, transparent 2px),
+        radial-gradient(circle at 80% 12%, #d9d2ff 2px, transparent 3px),
+        radial-gradient(circle at 65% 55%, #ffffff 1px, transparent 2px),
+        radial-gradient(circle at 25% 75%, #c7c3ff 2px, transparent 3px),
+        radial-gradient(ellipse at 50% 0%, #34336e, transparent 65%),
+        linear-gradient(145deg, #080d25, #17183d, #29204c);
+      background-size:
+        90px 90px, 130px 130px, 110px 110px,
+        150px 150px, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+      color: #eeeaff;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    /* メインカード */
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 35px 25px;
+      background: rgba(20, 23, 55, 0.88);
+      border: 1px solid rgba(205, 195, 255, 0.45);
+      border-radius: 30px;
+      box-shadow:
+        0 0 35px rgba(144, 130, 255, 0.2),
+        inset 0 0 25px rgba(147, 130, 255, 0.08);
+      box-sizing: border-box;
+    }
+
+    /* タイトル */
+    .decoration {
+      text-align: center;
+      color: #e5d5ff;
+      font-size: 23px;
+      letter-spacing: 12px;
+      margin-bottom: 8px;
+      text-shadow: 0 0 12px #c7aaff;
+    }
+
+    h1 {
+      text-align: center;
+      color: #f3eaff;
+      font-family: Georgia, "Yu Gothic", serif;
+      font-size: 34px;
+      letter-spacing: 3px;
+      margin: 0;
+      text-shadow: 0 0 15px #bba5ff;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #c9b9ff;
+      font-size: 12px;
+      letter-spacing: 3px;
+      margin: 10px 0 15px;
+    }
+
+    .divider {
+      text-align: center;
+      color: #d5c4ff;
+      margin: 15px 0 25px;
+    }
+
+    /* カレンダー */
+    .calendar {
+      padding: 18px 15px;
+      margin-bottom: 25px;
+      background: rgba(42, 43, 86, 0.8);
+      border: 1px solid #69649d;
+      border-radius: 20px;
+      box-shadow: inset 0 0 15px rgba(190, 170, 255, 0.08);
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .calendar-title {
+      color: #f0e8ff;
+      font-family: Georgia, "Yu Gothic", serif;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .month-button {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #8e83c4;
+      border-radius: 50%;
+      background: #35345f;
+      color: #eee5ff;
+      font-size: 19px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .month-button:hover {
+      background: #625b9b;
+      transform: scale(1.08);
+    }
+
+    .calendar-weekdays,
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+    }
+
+    .calendar-weekdays {
+      margin-bottom: 8px;
+    }
+
+    .calendar-weekdays div {
+      color: #c5b9e9;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 0;
+    }
+
+    .calendar-weekdays div:first-child {
+      color: #f0a9c5;
+    }
+
+    .calendar-weekdays div:last-child {
+      color: #9fcaff;
+    }
+
+    .calendar-days {
+      row-gap: 7px;
+    }
+
+    .calendar-day {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 34px;
+      font-size: 13px;
+      color: #eeeaff;
+    }
+
+    .calendar-day.today span {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: #a18bdc;
+      color: #ffffff;
+      font-weight: bold;
+      box-shadow: 0 0 12px #b9a4ff;
+    }
+
+    .calendar-day.sunday {
+      color: #f0a9c5;
+    }
+
+    .calendar-day.saturday {
+      color: #9fcaff;
+    }
+
+    .calendar-day.other-month {
+      color: #777493;
+    }
+
+    .today-label {
+      text-align: center;
+      color: #c9b9ff;
+      font-size: 11px;
+      margin: 13px 0 0;
+    }
+
+    /* 入力欄 */
+    .input-area {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    #todo-input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 15px;
+      border: 1px solid #7770aa;
+      border-radius: 16px;
+      background: #292a50;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    #todo-input::placeholder {
+      color: #aaa4c9;
+    }
+
+    #todo-input:focus {
+      border-color: #c0aaff;
+      box-shadow: 0 0 0 3px rgba(174, 153, 255, 0.2);
+    }
+
+    #add-button {
+      padding: 12px 20px;
+      border: 1px solid #a99be0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #8175c4, #625f9e);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #add-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(175, 157, 255, 0.4);
+    }
+
+    /* 通知設定 */
+    .notification-area {
+      background: rgba(42, 43, 86, 0.8);
+      border: 1px solid #69649d;
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .notification-title {
+      color: #e5d5ff;
+      font-size: 14px;
+      margin: 0 0 10px;
+      font-weight: bold;
+    }
+
+    .notification-area input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #7770aa;
+      border-radius: 10px;
+      background: #292a50;
+      color: white;
+      font-family: inherit;
+      margin-bottom: 10px;
+    }
+
+    #notification-button {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #a99be0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8175c4, #625f9e);
+      color: white;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #notification-status {
+      text-align: center;
+      color: #c9b9ff;
+      font-size: 11px;
+      margin: 10px 0 0;
+    }
+
+    /* ToDoリスト */
+    #todo-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 5px;
+      border-bottom: 1px dashed #625e8d;
+      flex-wrap: wrap;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #a99be0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      color: #f0edff;
+    }
+
+    .todo-item.completed .todo-text {
+      color: #9994b5;
+      text-decoration: line-through;
+    }
+
+    .todo-notice {
+      width: 100%;
+      padding-left: 28px;
+      color: #c9b9ff;
+      font-size: 11px;
+    }
+
+    .delete-button {
+      border: 1px solid #8c668f;
+      border-radius: 12px;
+      padding: 7px 11px;
+      background: #493452;
+      color: #f1c5e2;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-button:hover {
+      background: #694365;
+    }
+
+    #todo-count {
+      text-align: center;
+      color: #e1d7ff;
+      background: linear-gradient(135deg, #39345f, #493858);
+      border: 1px solid #71659d;
+      border-radius: 15px;
+      padding: 12px;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+
+    #empty-message {
+      text-align: center;
+      color: #c5bddf;
+      background: #292a50;
+      border: 1px dashed #7770aa;
+      border-radius: 15px;
+      padding: 18px 10px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .footer-decoration {
+      text-align: center;
+      color: #d5c4ff;
+      margin-top: 25px;
+      letter-spacing: 8px;
+      text-shadow: 0 0 10px #bba5ff;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #c0aaff;
+      outline-offset: 3px;
+    }
+
+    /* スマートフォン対応 */
+    @media (max-width: 400px) {
+      body {
+        padding: 20px 10px;
+      }
+
+      .container {
+        padding: 28px 15px;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+
+      .calendar {
+        padding: 15px 9px;
+      }
+
+      .calendar-day {
+        min-height: 31px;
+        font-size: 12px;
+      }
+
+      #add-button {
+        padding: 11px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <div class="decoration" aria-hidden="true">♠ ♡ ♢ ♣</div>
+
+    <h1>Wonderland</h1>
+    <p class="subtitle">✧ MY LITTLE TO DO LIST ✧</p>
+
+    <div class="divider" aria-hidden="true">── ♡ ──</div>
+
+    <!-- カレンダー -->
+    <section class="calendar" aria-label="月間カレンダー">
+
+      <div class="calendar-header">
+        <button class="month-button" id="prev-month"
+          type="button" aria-label="前の月">‹</button>
+
+        <div class="calendar-title" id="calendar-title"></div>
+
+        <button class="month-button" id="next-month"
+          type="button" aria-label="次の月">›</button>
+      </div>
+
+      <div class="calendar-weekdays">
+        <div>日</div>
+        <div>月</div>
+        <div>火</div>
+        <div>水</div>
+        <div>木</div>
+        <div>金</div>
+        <div>土</div>
+      </div>
+
+      <div class="calendar-days" id="calendar-days"></div>
+
+      <p class="today-label">✧ TODAY ✧</p>
+    </section>
+
+    <!-- ToDo入力欄 -->
+    <div class="input-area">
+      <input
+        type="text"
+        id="todo-input"
+        placeholder="やることを入力"
+        aria-label="やることを入力"
+      >
+      <button id="add-button" type="button">追加</button>
+    </div>
+
+    <!-- 通知設定 -->
+    <section class="notification-area">
+      <p class="notification-title">✧ 通知設定 ✧</p>
+
+      <input
+        type="datetime-local"
+        id="notification-time"
+        aria-label="通知する日時"
+      >
+
+      <button id="notification-button" type="button">
+        🔔 通知を許可する
+      </button>
+
+      <p id="notification-status">
+        通知を使うには許可が必要です。
+      </p>
+    </section>
+
+    <!-- ToDoリスト -->
+    <ul id="todo-list"></ul>
+
+    <p id="empty-message">
+      まだやることがありません。<br>
+      上の欄に入力して追加しましょう。
+    </p>
+
+    <p id="todo-count" hidden></p>
+
+    <div class="footer-decoration" aria-hidden="true">♡ ✧ ♡</div>
+
+  </main>
+
+  <script>
+    /* =========================
+       JavaScript：カレンダー
+    ========================= */
+
+    const today = new Date();
+
+    let displayYear = today.getFullYear();
+    let displayMonth = today.getMonth();
+
+    const calendarTitle = document.getElementById("calendar-title");
+    const calendarDays = document.getElementById("calendar-days");
+
+    function renderCalendar() {
+
+      calendarTitle.textContent =
+        `${displayYear}年 ${displayMonth + 1}月`;
+
+      calendarDays.innerHTML = "";
+
+      const firstDay =
+        new Date(displayYear, displayMonth, 1).getDay();
+
+      const lastDate =
+        new Date(displayYear, displayMonth + 1, 0).getDate();
+
+      const previousLastDate =
+        new Date(displayYear, displayMonth, 0).getDate();
+
+      for (let i = 0; i < 42; i++) {
+
+        const dayElement = document.createElement("div");
+        const numberElement = document.createElement("span");
+
+        dayElement.className = "calendar-day";
+
+        let dateNumber;
+        let dateYear = displayYear;
+        let dateMonth = displayMonth;
+        let isCurrentMonth = true;
+
+        if (i < firstDay) {
+
+          dateNumber = previousLastDate - firstDay + i + 1;
+          dateMonth--;
+          isCurrentMonth = false;
+
+        } else if (i >= firstDay + lastDate) {
+
+          dateNumber = i - firstDay - lastDate + 1;
+          dateMonth++;
+          isCurrentMonth = false;
+
+        } else {
+
+          dateNumber = i - firstDay + 1;
+
+        }
+
+        if (dateMonth < 0) {
+          dateMonth = 11;
+          dateYear--;
+        }
+
+        if (dateMonth > 11) {
+          dateMonth = 0;
+          dateYear++;
+        }
+
+        numberElement.textContent = dateNumber;
+        dayElement.appendChild(numberElement);
+
+        if (!isCurrentMonth) {
+          dayElement.classList.add("other-month");
+        }
+
+        const weekday = i % 7;
+
+        if (weekday === 0) {
+          dayElement.classList.add("sunday");
+        }
+
+        if (weekday === 6) {
+          dayElement.classList.add("saturday");
+        }
+
+        if (
+          dateYear === today.getFullYear() &&
+          dateMonth === today.getMonth() &&
+          dateNumber === today.getDate()
+        ) {
+          dayElement.classList.add("today");
+        }
+
+        calendarDays.appendChild(dayElement);
+      }
+    }
+
+    // 前の月へ移動
+    document.getElementById("prev-month").addEventListener("click", () => {
+
+      displayMonth--;
+
+      if (displayMonth < 0) {
+        displayMonth = 11;
+        displayYear--;
+      }
+
+      renderCalendar();
+
+    });
+
+    // 次の月へ移動
+    document.getElementById("next-month").addEventListener("click", () => {
+
+      displayMonth++;
+
+      if (displayMonth > 11) {
+        displayMonth = 0;
+        displayYear++;
+      }
+
+      renderCalendar();
+
+    });
+
+    renderCalendar();
+
+
+    /* =========================
+       JavaScript：ToDoリスト
+    ========================= */
+
+    const todoInput = document.getElementById("todo-input");
+    const addButton = document.getElementById("add-button");
+    const todoList = document.getElementById("todo-list");
+    const emptyMessage = document.getElementById("empty-message");
+    const todoCount = document.getElementById("todo-count");
+
+    const notificationTime =
+      document.getElementById("notification-time");
+
+    const notificationButton =
+      document.getElementById("notification-button");
+
+    const notificationStatus =
+      document.getElementById("notification-status");
+
+    let todos = [];
+
+    // 保存したToDoを読み込む
+    function loadTodos() {
+
+      try {
+
+        const savedTodos = localStorage.getItem("my-todos");
+
+        if (savedTodos) {
+
+          const parsedTodos = JSON.parse(savedTodos);
+
+          if (Array.isArray(parsedTodos)) {
+
+            todos = parsedTodos.filter(todo =>
+              todo &&
+              typeof todo.text === "string" &&
+              typeof todo.completed === "boolean"
+            ).map(todo => ({
+              text: todo.text,
+              completed: todo.completed,
+              notificationTime: todo.notificationTime || null,
+              notified: Boolean(todo.notified)
+            }));
+
+          }
+
+        }
+
+      } catch (error) {
+
+        todos = [];
+
+      }
+
+    }
+
+    // ToDoを保存する
+    function saveTodos() {
+
+      try {
+
+        localStorage.setItem("my-todos", JSON.stringify(todos));
+
+      } catch (error) {
+
+        // 保存できない場合もアプリを止めない
+
+      }
+
+    }
+
+    // 通知の許可状態を画面に表示する
+    function updateNotificationStatus() {
+
+      if (!("Notification" in window)) {
+
+        notificationStatus.textContent =
+          "このブラウザは通知に対応していません。";
+
+        notificationButton.disabled = true;
+        return;
+
+      }
+
+      if (Notification.permission === "granted") {
+
+        notificationStatus.textContent =
+          "通知は許可されています。";
+
+        notificationButton.textContent =
+          "✓ 通知は許可されています";
+
+      } else if (Notification.permission === "denied") {
+
+        notificationStatus.textContent =
+          "通知がブロックされています。ブラウザの設定を確認してください。";
+
+      } else {
+
+        notificationStatus.textContent =
+          "通知を使うには許可が必要です。";
+
+      }
+
+    }
+
+    // 通知を許可する
+    notificationButton.addEventListener("click", async () => {
+
+      if (!("Notification" in window)) {
+
+        alert("このブラウザは通知に対応していません。");
+        return;
+
+      }
+
+      try {
+
+        const permission = await Notification.requestPermission();
+
+        updateNotificationStatus();
+
+        if (permission === "granted") {
+
+          alert("通知が許可されました！");
+
+        } else {
+
+          alert("通知が許可されませんでした。");
+
+        }
+
+      } catch (error) {
+
+        alert("通知の設定に失敗しました。");
+
+      }
+
+    });
+
+    // 通知を送る
+    function sendNotification(todo) {
+
+      if (
+        !("Notification" in window) ||
+        Notification.permission !== "granted"
+      ) {
+        return;
+      }
+
+      new Notification("✧ Wonderland ✧", {
+        body: `「${todo.text}」の時間です！`,
+        icon: ""
+      });
+
+    }
+
+    // ToDo一覧を画面に表示する
+    function renderTodos() {
+
+      todoList.innerHTML = "";
+
+      todos.forEach((todo, index) => {
+
+        const li = document.createElement("li");
+        li.className = "todo-item";
+
+        if (todo.completed) {
+          li.classList.add("completed");
+        }
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+
+        checkbox.setAttribute(
+          "aria-label",
+          todo.text + "を完了にする"
+        );
+
+        checkbox.addEventListener("change", () => {
+
+          todos[index].completed = checkbox.checked;
+
+          saveTodos();
+          renderTodos();
+
+        });
+
+        // ToDoの文字
+        const text = document.createElement("span");
+
+        text.className = "todo-text";
+        text.textContent = todo.text;
+
+        // 通知日時
+        const notice = document.createElement("span");
+        notice.className = "todo-notice";
+
+        if (todo.notificationTime) {
+
+          notice.textContent =
+            "🔔 通知： " +
+            new Date(todo.notificationTime).toLocaleString("ja-JP");
+
+        } else {
+
+          notice.textContent = "通知設定なし";
+
+        }
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.type = "button";
+
+        deleteButton.setAttribute(
+          "aria-label",
+          todo.text + "を削除"
+        );
+
+        deleteButton.addEventListener("click", () => {
+
+          todos.splice(index, 1);
+
+          saveTodos();
+          renderTodos();
+
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(text);
+        li.appendChild(deleteButton);
+        li.appendChild(notice);
+
+        todoList.appendChild(li);
+
+      });
+
+      const remaining = todos.filter(
+        todo => !todo.completed
+      ).length;
+
+      const total = todos.length;
+
+      if (total === 0) {
+
+        emptyMessage.hidden = false;
+        todoCount.hidden = true;
+
+      } else {
+
+        emptyMessage.hidden = true;
+        todoCount.hidden = false;
+
+        todoCount.textContent =
+          `残り ${remaining} 件（全部で ${total} 件）`;
+
+      }
+
+    }
+
+    // 新しいToDoを追加する
+    function addTodo() {
+
+      const text = todoInput.value.trim();
+      const selectedTime = notificationTime.value;
+
+      if (text === "") {
+
+        todoInput.focus();
+        return;
+
+      }
+
+      if (selectedTime && new Date(selectedTime).getTime() <= Date.now()) {
+
+        alert("通知日時は現在より後の時間に設定してください。");
+        return;
+
+      }
+
+      todos.push({
+        text: text,
+        completed: false,
+        notificationTime: selectedTime || null,
+        notified: false
+      });
+
+      saveTodos();
+      renderTodos();
+
+      todoInput.value = "";
+      notificationTime.value = "";
+      todoInput.focus();
+
+    }
+
+    // 追加ボタンを押したとき
+    addButton.addEventListener("click", addTodo);
+
+    // Enterキーを押したとき
+    todoInput.addEventListener("keydown", (event) => {
+
+      if (event.key === "Enter") {
+        addTodo();
+      }
+
+    });
+
+    /* =========================
+       JavaScript：通知チェック
+    ========================= */
+
+    function checkNotifications() {
+
+      if (
+        !("Notification" in window) ||
+        Notification.permission !== "granted"
+      ) {
+        return;
+      }
+
+      const now = Date.now();
+      let changed = false;
+
+      todos.forEach(todo => {
+
+        if (
+          todo.notificationTime &&
+          !todo.completed &&
+          !todo.notified &&
+          new Date(todo.notificationTime).getTime() <= now
+        ) {
+
+          sendNotification(todo);
+
+          todo.notified = true;
+          changed = true;
+
+        }
+
+      });
+
+      if (changed) {
+        saveTodos();
+        renderTodos();
+      }
+
+    }
+
+    // 1秒ごとに通知を確認する
+    setInterval(checkNotifications, 1000);
+
+    // 最初に保存データを読み込んで表示する
+    loadTodos();
+    renderTodos();
+    updateNotificationStatus();
+
+    // ページを開いたときにも通知を確認する
+    checkNotifications();
+
+  </script>
+
+</body>
+</html>
